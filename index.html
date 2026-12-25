@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarouselCraft Studio — Interactive Live Demo ($9 Offline Carousel Builder)</title>
+  <meta name="description" content="Try CarouselCraft Studio live: offline LinkedIn & Instagram 4:5 and 1:1 carousel builder with 6 SaaS presets, custom branding, batch PNG ZIP & LinkedIn PDF export." />
+  <style>
+    :root {
+      --ui-bg: #0b0e14;
+      --ui-panel: #121620;
+      --ui-panel-2: #181e2c;
+      --ui-border: #252d40;
+      --ui-text: #f1f5f9;
+      --ui-muted: #94a3b8;
+      --ui-accent: #6366f1;
+      --ui-accent-hover: #4f46e5;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      overflow: hidden;
+    }
+    .cta-bar {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed, #ec4899);
+      color: #fff;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      flex-wrap: wrap;
+      min-height: 42px;
+      z-index: 30;
+      position: relative;
+    }
+    .cta-btn {
+      background: #fff;
+      color: #111827;
+      text-decoration: none;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s;
+    }
+    .cta-btn:hover { transform: scale(1.03); }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 220px 1fr 340px;
+      grid-template-rows: 52px 1fr;
+      height: calc(100vh - 42px);
+      width: 100vw;
+    }
+    header.topbar {
+      grid-column: 1 / -1;
+      background: var(--ui-panel);
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .badge-demo {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .topbar-center, .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select, input[type="text"], textarea {
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--ui-accent); }
+    button {
+      appearance: none;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-panel-2);
+      color: var(--ui-text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    button:hover { background: #21283a; border-color: #36415c; }
+    button.primary { background: var(--ui-accent); border-color: var(--ui-accent); color: #fff; }
+    button.primary:hover { background: var(--ui-accent-hover); }
+    button.success { background: #059669; border-color: #10b981; color: #fff; }
+    button.ghost { background: transparent; border-color: transparent; color: var(--ui-muted); padding: 4px 6px; }
+    button.ghost:hover { color: var(--ui-text); background: rgba(255,255,255,0.06); }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ui-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .seg-btn.active { background: var(--ui-panel-2); color: var(--ui-text); }
+
+    aside.rail {
+      background: var(--ui-panel);
+      border-right: 1px solid var(--ui-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rail-header {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--ui-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rail-header span {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ui-muted);
+    }
+    .slide-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .slide-thumb-card {
+      background: var(--ui-panel-2);
+      border: 2px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .slide-thumb-card.active {
+      border-color: var(--ui-accent);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+    }
+    .thumb-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ui-muted);
+    }
+    .thumb-canvas-wrap {
+      width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #000;
+    }
+    .thumb-canvas-wrap canvas { width: 100%; height: auto; display: block; }
+
+    main.stage {
+      background: radial-gradient(circle at 50% 25%, #161d2e 0%, #090c11 85%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+    .canvas-frame {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: calc(100vh - 180px);
+    }
+    #mainCanvas {
+      border-radius: 10px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      max-width: 100%;
+      max-height: calc(100vh - 180px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .stage-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(18, 22, 32, 0.88);
+      border: 1px solid var(--ui-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ui-muted);
+    }
+    .stage-footer strong { color: var(--ui-text); }
+
+    aside.inspector {
+      background: var(--ui-panel);
+      border-left: 1px solid var(--ui-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--ui-border);
+      background: var(--ui-bg);
+    }
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ui-muted);
+      padding: 11px 8px;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .tab-btn.active { color: var(--ui-text); border-bottom-color: var(--ui-accent); background: var(--ui-panel); }
+    .inspector-body { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 13px; }
+    .tab-pane { display: none; flex-direction: column; gap: 13px; }
+    .tab-pane.active { display: flex; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--ui-muted); display: flex; justify-content: space-between; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+    .color-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .color-input-wrap input[type="color"] { width: 22px; height: 22px; padding: 0; border: none; background: transparent; cursor: pointer; }
+    .color-input-wrap span { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--ui-muted); }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .preset-card {
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--ui-bg);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+    .preset-card.active { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent); }
+    .preset-swatches { display: flex; gap: 4px; }
+    .preset-dot { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.18); }
+    .preset-name { font-size: 12px; font-weight: 600; color: var(--ui-text); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      border-radius: 8px;
+    }
+    .demo-lock-box {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .demo-lock-box h4 { margin: 0; font-size: 13px; color: #c7d2fe; }
+    .demo-lock-box p { margin: 0; font-size: 11.5px; color: var(--ui-muted); line-height: 1.45; }
+    .demo-lock-box a.buy-link {
+      display: inline-block;
+      text-align: center;
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    /* Unlock Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--ui-panel);
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .modal-card p { margin: 0 0 14px; color: var(--ui-muted); line-height: 1.5; font-size: 13px; }
+    .modal-list {
+      margin: 0 0 18px;
+      padding-left: 18px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      font-size: 12.5px;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-buy {
+      background: linear-gradient(90deg, #6366f1, #ec4899);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      html, body { overflow: auto; height: auto; }
+      .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
+      aside.rail { max-height: 210px; border-right: none; border-bottom: 1px solid var(--ui-border); }
+      .slide-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+      .slide-thumb-card { min-width: 120px; }
+      aside.inspector { border-left: none; border-top: 1px solid var(--ui-border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="cta-bar">
+    <span>CarouselCraft Studio — Offline LinkedIn &amp; Instagram Carousel Builder (Replaces $15–$49/mo SaaS)</span>
+    <a class="cta-btn" href="https://jjb816.gumroad.com/l/carouselcraft-studio" target="_blank" rel="noopener">Get Full Offline Tool ($9 One-Time) &rarr;</a>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">CC</div>
+        <span>CarouselCraft Studio</span>
+        <span class="badge-demo">Interactive Preview</span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="seg-group">
+          <button class="seg-btn active" data-ratio="4:5" onclick="setRatio('4:5')">4:5 Portrait</button>
+          <button class="seg-btn" data-ratio="1:1" onclick="setRatio('1:1')">1:1 Square</button>
+        </div>
+        <select id="starterSelect" onchange="loadStarterDeck(this.value)">
+          <option value="">Load Starter Deck...</option>
+          <option value="saas">SaaS Growth Playbook (5 Slides)</option>
+          <option value="framework">Step-by-Step Framework (5 Slides)</option>
+          <option value="myth">Myth vs Reality (4 Slides)</option>
+        </select>
+      </div>
+
+      <div class="topbar-actions">
+        <button onclick="openUnlockModal('Single PNG Export')">Export PNG &#128274;</button>
+        <button class="primary" onclick="openUnlockModal('Batch PNG ZIP Export')">Batch PNGs (.zip) &#128274;</button>
+        <button class="success" onclick="openUnlockModal('Exact-Dimension LinkedIn PDF')">LinkedIn PDF &#128274;</button>
+      </div>
+    </header>
+
+    <aside class="rail">
+      <div class="rail-header">
+        <span id="slideCountLabel">Slides (5)</span>
+        <span style="font-size:10.5px;color:#64748b;">Preview Mode</span>
+      </div>
+      <div class="slide-list" id="slideList"></div>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-grid-bg"></div>
+      <div class="canvas-frame">
+        <canvas id="mainCanvas" width="1080" height="1350"></canvas>
+      </div>
+      <div class="stage-footer">
+        <button class="ghost" onclick="prevSlide()">&#8592; Prev</button>
+        <span id="stageStatus">Slide <strong>1 / 5</strong> &bull; 1080 &times; 1350 px</span>
+        <button class="ghost" onclick="nextSlide()">Next &#8594;</button>
+      </div>
+    </main>
+
+    <aside class="inspector">
+      <div class="inspector-tabs">
+        <button class="tab-btn active" data-tab="content" onclick="switchTab('content')">Slide</button>
+        <button class="tab-btn" data-tab="brand" onclick="switchTab('brand')">Brand</button>
+        <button class="tab-btn" data-tab="export" onclick="switchTab('export')">Export</button>
+      </div>
+
+      <div class="inspector-body">
+        <div class="tab-pane active" id="tab-content">
+          <div class="field">
+            <label>Slide Layout</label>
+            <select id="slideLayout" onchange="updateActiveSlide('layout', this.value)">
+              <option value="cover">Cover / Hook Slide</option>
+              <option value="content">Content / Key Point</option>
+              <option value="steps">Checklist / Numbered Steps</option>
+              <option value="quote">Quote / Big Stat</option>
+              <option value="cta">CTA / Outro Slide</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Kicker / Pill</label>
+              <input id="slideKicker" type="text" oninput="updateActiveSlide('kicker', this.value)" />
+            </div>
+            <div class="field">
+              <label>Slide Style</label>
+              <select id="slideInvert" onchange="updateActiveSlide('invert', this.value === '1')">
+                <option value="0">Standard Theme</option>
+                <option value="1">Accent Spotlight</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Headline <span style="font-weight:400;color:#64748b;">**word** = highlight</span></label>
+            <textarea id="slideHeadline" rows="3" oninput="updateActiveSlide('headline', this.value)"></textarea>
+          </div>
+          <div class="field">
+            <label>Body / Steps</label>
+            <textarea id="slideBody" rows="4" oninput="updateActiveSlide('body', this.value)"></textarea>
+          </div>
+          <div class="field">
+            <label>Callout / CTA</label>
+            <input id="slideCallout" type="text" oninput="updateActiveSlide('callout', this.value)" />
+          </div>
+          <div class="toggle-row">
+            <span>Show Swipe Badge</span>
+            <input id="slideShowSwipe" type="checkbox" onchange="updateActiveSlide('showSwipe', this.checked)" />
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-brand">
+          <div class="field">
+            <label>6 SaaS &amp; Creator Presets</label>
+            <div class="preset-grid" id="presetGrid"></div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Background</label>
+              <div class="color-input-wrap">
+                <input id="colBg" type="color" oninput="updateBrandColor('bg', this.value)" />
+                <span id="hexBg">#0B0F19</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Brand Accent</label>
+              <div class="color-input-wrap">
+                <input id="colAccent" type="color" oninput="updateBrandColor('accent', this.value)" />
+                <span id="hexAccent">#6366F1</span>
+              </div>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Background Texture</label>
+              <select id="brandPattern" onchange="updateBrand('pattern', this.value)">
+                <option value="dots">Subtle Dots</option>
+                <option value="grid">Blueprint Grid</option>
+                <option value="glow">Corner Glow</option>
+                <option value="none">Clean Solid</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Typography</label>
+              <select id="brandFont" onchange="updateBrand('font', this.value)">
+                <option value="sans">Modern SaaS Sans</option>
+                <option value="serif">Editorial Serif</option>
+                <option value="mono">Tech Mono</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Display Name</label>
+              <input id="brandName" type="text" oninput="updateBrand('authorName', this.value)" />
+            </div>
+            <div class="field">
+              <label>Handle</label>
+              <input id="brandHandle" type="text" oninput="updateBrand('authorHandle', this.value)" />
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span>Verified Creator Badge</span>
+            <input id="brandVerified" type="checkbox" onchange="updateBrand('verified', this.checked)" />
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-export">
+          <div class="demo-lock-box">
+            <h4>Interactive Read-Only Preview</h4>
+            <p>You can test layouts, edit copy, switch all 6 SaaS presets, and preview 4:5 &amp; 1:1 slides live. Download the $9 offline pack to unlock clean unwatermarked exports:</p>
+            <ul class="modal-list" style="margin-bottom:4px;">
+              <li>Unwatermarked 1080&times;1350 &amp; 1080&times;1080 PNGs</li>
+              <li>1-Click Batch PNG (.zip) Export</li>
+              <li>Exact-Dimension LinkedIn PDF Export</li>
+              <li>Custom Avatar Upload &amp; Unlimited Slides</li>
+              <li>100% Offline Single HTML File + JSON Save</li>
+            </ul>
+            <a class="buy-link" href="https://jjb816.gumroad.com/l/carouselcraft-studio" target="_blank" rel="noopener">Unlock Full Offline Version — $9 &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="unlockModal" onclick="if(event.target===this) closeUnlockModal()">
+    <div class="modal-card">
+      <h3 id="modalTitle">Unlock Clean Exports — $9 One-Time</h3>
+      <p>This live web preview demonstrates the interactive slide builder. Grab the full offline <strong>CarouselCraft Studio</strong> package on Gumroad to unlock:</p>
+      <ul class="modal-list">
+        <li>Zero-watermark 1080&times;1350 (4:5) &amp; 1080&times;1080 (1:1) PNGs</li>
+        <li>1-Click Batch PNG (.zip) download for Instagram</li>
+        <li>Exact-dimension multi-page LinkedIn PDF export</li>
+        <li>Custom circular avatar upload, unlimited slides &amp; JSON backups</li>
+        <li>100% offline HTML file — replaces $15–$49/mo SaaS forever</li>
+      </ul>
+      <div class="modal-actions">
+        <button onclick="closeUnlockModal()">Keep Previewing</button>
+        <a class="modal-buy" href="https://jjb816.gumroad.com/l/carouselcraft-studio" target="_blank" rel="noopener">Get It on Gumroad ($9) &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [
+      { id: 'obsidian', name: 'Obsidian SaaS', bg: '#0B0F19', surface: '#141B2D', text: '#F8FAFC', muted: '#94A3B8', accent: '#6366F1', pattern: 'dots', font: 'sans' },
+      { id: 'swiss', name: 'Swiss Editorial', bg: '#FAF7F2', surface: '#EFECE6', text: '#161514', muted: '#615B54', accent: '#E04F33', pattern: 'none', font: 'serif' },
+      { id: 'emerald', name: 'Emerald Fintech', bg: '#061A17', surface: '#0D2B26', text: '#ECFDF5', muted: '#99C7BD', accent: '#10B981', pattern: 'grid', font: 'sans' },
+      { id: 'cobalt', name: 'Cobalt Creator', bg: '#0F2257', surface: '#19327A', text: '#FFFFFF', muted: '#BFDBFE', accent: '#F59E0B', pattern: 'glow', font: 'sans' },
+      { id: 'ivory', name: 'Minimal Ivory', bg: '#FFFFFF', surface: '#F1F5F9', text: '#0F172A', muted: '#475569', accent: '#2563EB', pattern: 'grid', font: 'mono' },
+      { id: 'plum', name: 'Sunset Plum', bg: '#1A0F24', surface: '#2A183B', text: '#FDF4FF', muted: '#D8B4FE', accent: '#FB7185', pattern: 'glow', font: 'sans' }
+    ];
+
+    const STARTER_DECKS = {
+      saas: [
+        { layout: 'cover', kicker: '2026 CREATOR PLAYBOOK', headline: '5 Systems That Turn Solo Builders Into **$10k/mo** Studios', body: 'Stop trading hours for client retainers. Here is the exact micro-product operating system I use to ship weekly.', callout: 'Steal all 5 systems', invert: false, showSwipe: true },
+        { layout: 'content', kicker: 'SYSTEM 01 • VALIDATION', headline: 'Build **10x narrower** than you think you should', body: 'Broad SaaS tools drown in noise. Micro-tools win by solving one painful workflow in 60 seconds.\n- Pick one daily annoyance\n- Replace a $29/mo subscription\n- Ship a live interactive demo first', callout: 'Focus beats feature bloat every single time.', invert: false, showSwipe: true },
+        { layout: 'steps', kicker: 'SYSTEM 02 • DISTRIBUTION', headline: 'The **3-Asset Launch** Formula', body: 'A working live preview people can test in 10 seconds\nA crisp 1280x720 product cover showing the UI\nA 5-slide visual carousel breaking down the workflow\nOne clear CTA link in the reply — zero spam', callout: '', invert: false, showSwipe: true },
+        { layout: 'quote', kicker: 'SYSTEM 03 • PRICING', headline: '91% of impulse buyers say **yes** under $15', body: 'A $9 one-time offline tool removes every subscription objection. Buyers pay once and keep it forever.', callout: 'Zero churn • Instant ownership', invert: false, showSwipe: true },
+        { layout: 'cta', kicker: 'SAVE THIS DECK', headline: 'Ready to ship your first **offline micro-tool**?', body: 'Bookmark this carousel for your next weekend build.', callout: 'Follow @alexbuilds for weekly breakdowns', invert: true, showSwipe: false }
+      ],
+      framework: [
+        { layout: 'cover', kicker: 'GROWTH FRAMEWORK', headline: 'How to Write **LinkedIn Carousels** People Actually Save', body: 'The 4-part structure behind 100k+ organic impressions without clickbait.', callout: 'Read the 4-step framework', invert: false, showSwipe: true },
+        { layout: 'content', kicker: 'STEP 01 • THE HOOK', headline: 'Promise a **specific outcome** on Slide 1', body: 'Give a concrete number, timeframe, or contrarian angle.\n- Use 6-10 words max in the headline\n- Highlight 1-2 power words in accent color', callout: '', invert: false, showSwipe: true },
+        { layout: 'steps', kicker: 'STEP 02 • SCANNABILITY', headline: 'One **single idea** per slide', body: 'Keep body copy under 35 words per card\nUse generous margins so the feed feels calm\nMaintain consistent header branding\nEnd each slide with visual momentum', callout: '', invert: false, showSwipe: true },
+        { layout: 'quote', kicker: 'STEP 03 • FORMAT', headline: '4:5 Portrait claims **25% more** mobile screen', body: 'Exact 1080x1350 PDF pages stop LinkedIn from blurring text.', callout: 'Always export crisp PDF or 2x PNG', invert: false, showSwipe: true },
+        { layout: 'cta', kicker: 'YOUR TURN', headline: 'Build your next deck in **5 minutes flat**', body: 'Save this template and test it on your next post.', callout: 'Repost to help another creator', invert: true, showSwipe: false }
+      ],
+      myth: [
+        { layout: 'cover', kicker: 'UNPOPULAR OPINION', headline: 'Stop Paying **$49/mo** for Simple Carousel Tools', body: 'Why offline single-file creator tools are quietly replacing bloated cloud subscriptions.', callout: 'Compare the workflow', invert: false, showSwipe: true },
+        { layout: 'content', kicker: 'THE OLD WAY', headline: 'Cloud SaaS locks your **brand assets** behind monthly rent', body: '- Watermarks on free tiers\n- Slow logins and AI credit limits\n- $300-$588/year just to export PDF slides', callout: 'You only need clean typography & fast exports.', invert: false, showSwipe: true },
+        { layout: 'content', kicker: 'THE NEW WAY', headline: 'Own your studio **locally** with zero subscriptions', body: '- Works offline straight from any browser\n- Custom brand palette, avatar & swipe badges\n- Batch PNG ZIP + exact-dimension LinkedIn PDF', callout: 'Pay $9 once. Create unlimited decks forever.', invert: false, showSwipe: true },
+        { layout: 'cta', kicker: 'MAKE THE SWITCH', headline: 'Keep your money. **Own your workflow.**', body: 'Save this deck and share it with a founder who hates SaaS bloat.', callout: 'Save & Follow @alexbuilds', invert: true, showSwipe: false }
+      ]
+    };
+
+    const state = {
+      ratio: '4:5',
+      activeIndex: 0,
+      presetId: 'obsidian',
+      brand: {
+        bg: '#0B0F19', surface: '#141B2D', text: '#F8FAFC', muted: '#94A3B8', accent: '#6366F1',
+        pattern: 'dots', font: 'sans', authorName: 'Alex Rivera', authorHandle: '@alexbuilds',
+        verified: true, showAuthor: true, swipeStyle: 'pill', swipeLabel: 'Swipe', showCounter: true,
+        textScale: 100, padding: 84, radius: 24
+      },
+      slides: JSON.parse(JSON.stringify(STARTER_DECKS.saas))
+    };
+
+    function getCanvasDimensions() { return state.ratio === '1:1' ? { w: 1080, h: 1080 } : { w: 1080, h: 1350 }; }
+    function getFontFamilies(k) {
+      if (k === 'serif') return { display: 'Georgia, "Times New Roman", serif', body: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', mono: 'ui-monospace, Consolas, monospace' };
+      if (k === 'mono') return { display: 'ui-monospace, Consolas, monospace', body: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', mono: 'ui-monospace, Consolas, monospace' };
+      return { display: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', body: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', mono: 'ui-monospace, Consolas, monospace' };
+    }
+    function hexToRgba(hex, a) {
+      const c = (hex || '#000000').replace('#', '');
+      const f = c.length === 3 ? c.split('').map(x => x + x).join('') : c;
+      const n = parseInt(f, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+    }
+    function isColorDark(hex) {
+      const c = (hex || '#000000').replace('#', '');
+      const f = c.length === 3 ? c.split('').map(x => x + x).join('') : c;
+      const n = parseInt(f, 16);
+      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 135;
+    }
+    function parseRichSegments(text) {
+      const segs = []; const rx = /\*\*(.+?)\*\*/g; let last = 0, m;
+      while ((m = rx.exec(text)) !== null) {
+        if (m.index > last) segs.push({ text: text.slice(last, m.index), accent: false });
+        segs.push({ text: m[1], accent: true });
+        last = rx.lastIndex;
+      }
+      if (last < text.length) segs.push({ text: text.slice(last), accent: false });
+      return segs;
+    }
+    function layoutRichParagraphs(ctx, rawText, maxW, fontSpec) {
+      ctx.font = fontSpec;
+      const lines = [];
+      for (const para of (rawText || '').split(/\r?\n/)) {
+        if (!para.trim()) { lines.push({ tokens: [], blank: true }); continue; }
+        const words = [];
+        for (const seg of parseRichSegments(para)) {
+          for (const p of seg.text.split(/(\s+)/)) if (p.length > 0) words.push({ text: p, accent: seg.accent });
+        }
+        let cur = [], cw = 0;
+        for (const tk of words) {
+          const tw = ctx.measureText(tk.text).width;
+          if (cur.length > 0 && cw + tw > maxW && tk.text.trim() !== '') {
+            lines.push({ tokens: cur, blank: false });
+            cur = tk.text.trim() === '' ? [] : [tk];
+            cw = tk.text.trim() === '' ? 0 : tw;
+          } else {
+            if (cur.length === 0 && tk.text.trim() === '') continue;
+            cur.push(tk); cw += tw;
+          }
+        }
+        if (cur.length > 0) lines.push({ tokens: cur, blank: false });
+      }
+      return lines;
+    }
+    function drawRichLines(ctx, lines, x, startY, lh, baseCol, accCol, fontSpec, align = 'left', maxW = 800) {
+      ctx.font = fontSpec; ctx.textBaseline = 'top'; let y = startY;
+      for (const ln of lines) {
+        if (ln.blank) { y += lh * 0.48; continue; }
+        let lw = 0; for (const t of ln.tokens) lw += ctx.measureText(t.text).width;
+        let cx = align === 'center' ? x + (maxW - lw) / 2 : x;
+        for (const t of ln.tokens) {
+          ctx.fillStyle = t.accent ? accCol : baseCol;
+          ctx.fillText(t.text, cx, y);
+          cx += ctx.measureText(t.text).width;
+        }
+        y += lh;
+      }
+      return y;
+    }
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad); ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h); ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad); ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y); ctx.closePath();
+    }
+
+    function renderSlideToCanvas(canvas, slideIndex, targetW = null) {
+      const dims = getCanvasDimensions();
+      const w = targetW || dims.w;
+      const sc = w / dims.w;
+      const h = Math.round(dims.h * sc);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const ctx = canvas.getContext('2d');
+      ctx.save(); ctx.scale(sc, sc);
+
+      const W = dims.w, H = dims.h;
+      const slide = state.slides[slideIndex] || state.slides[0];
+      const b = state.brand;
+      const fonts = getFontFamilies(b.font);
+      const pad = b.padding || 84;
+      const rad = b.radius || 24;
+      const inverted = !!slide.invert;
+      const bgCol = inverted ? b.accent : b.bg;
+      const darkBg = isColorDark(bgCol);
+      const textCol = inverted ? (darkBg ? '#FFFFFF' : '#0F172A') : b.text;
+      const mutedCol = inverted ? hexToRgba(textCol, 0.78) : (b.muted || hexToRgba(b.text, 0.68));
+      const surfaceCol = inverted ? hexToRgba(darkBg ? '#000000' : '#FFFFFF', 0.16) : b.surface;
+      const accentCol = inverted ? (darkBg ? '#FDE047' : '#0F172A') : b.accent;
+
+      ctx.fillStyle = bgCol; ctx.fillRect(0, 0, W, H);
+      if (b.pattern === 'dots') {
+        ctx.fillStyle = hexToRgba(textCol, darkBg ? 0.08 : 0.09);
+        for (let gx = 24; gx < W; gx += 34) for (let gy = 24; gy < H; gy += 34) {
+          ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (b.pattern === 'grid') {
+        ctx.strokeStyle = hexToRgba(textCol, darkBg ? 0.055 : 0.065); ctx.lineWidth = 1;
+        for (let gx = 0; gx <= W; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+        for (let gy = 0; gy <= H; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+      } else if (b.pattern === 'glow') {
+        const g1 = ctx.createRadialGradient(W * 0.86, H * 0.14, 20, W * 0.86, H * 0.14, W * 0.65);
+        g1.addColorStop(0, hexToRgba(inverted ? '#FFFFFF' : b.accent, 0.24)); g1.addColorStop(1, hexToRgba(bgCol, 0));
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.fillStyle = accentCol; ctx.fillRect(0, 0, W, 10);
+
+      const headerY = pad - 10; const contentW = W - pad * 2;
+      const avSize = 58;
+      ctx.fillStyle = accentCol; ctx.beginPath(); ctx.arc(pad + avSize / 2, headerY + avSize / 2, avSize / 2, 0, Math.PI * 2); ctx.fill();
+      const initials = (b.authorName || 'CC').split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase();
+      ctx.fillStyle = isColorDark(accentCol) ? '#FFFFFF' : '#0F172A';
+      ctx.font = `700 22px ${fonts.body}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(initials, pad + avSize / 2, headerY + avSize / 2 + 1); ctx.textAlign = 'left';
+
+      const tx = pad + avSize + 18;
+      ctx.fillStyle = textCol; ctx.font = `700 23px ${fonts.body}`; ctx.textBaseline = 'top';
+      ctx.fillText(b.authorName || 'Creator', tx, headerY + 4);
+      if (b.verified) {
+        const nw = ctx.measureText(b.authorName || 'Creator').width;
+        const bx = tx + nw + 12, by = headerY + 16;
+        ctx.fillStyle = inverted ? textCol : '#38BDF8'; ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = bgCol; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(bx - 4.5, by + 0.5); ctx.lineTo(bx - 1, by + 4); ctx.lineTo(bx + 5, by - 3.5); ctx.stroke();
+      }
+      ctx.fillStyle = mutedCol; ctx.font = `500 19px ${fonts.body}`;
+      ctx.fillText(b.authorHandle || '@handle', tx, headerY + 32);
+
+      const numText = `${String(slideIndex + 1).padStart(2, '0')} / ${String(state.slides.length).padStart(2, '0')}`;
+      ctx.font = `700 20px ${fonts.mono}`;
+      const bw = ctx.measureText(numText).width + 28;
+      roundRectPath(ctx, W - pad - bw, headerY + 10, bw, 38, 999);
+      ctx.fillStyle = surfaceCol; ctx.fill();
+      ctx.fillStyle = mutedCol; ctx.textBaseline = 'middle'; ctx.fillText(numText, W - pad - bw + 14, headerY + 29);
+
+      let cursorY = headerY + 112;
+      const bodyAreaBottom = H - 128;
+
+      if (slide.kicker && slide.kicker.trim()) {
+        ctx.font = `700 20px ${fonts.mono}`;
+        const kText = slide.kicker.trim().toUpperCase();
+        const kw = ctx.measureText(kText).width + 32;
+        const kx = (slide.layout === 'quote' || slide.layout === 'cta') ? (W - kw) / 2 : pad;
+        roundRectPath(ctx, kx, cursorY, kw, 42, 999);
+        ctx.fillStyle = hexToRgba(inverted ? textCol : b.accent, 0.14); ctx.fill();
+        ctx.fillStyle = inverted ? textCol : accentCol; ctx.textBaseline = 'middle';
+        ctx.fillText(kText, kx + 16, cursorY + 21);
+        cursorY += 76;
+      }
+
+      const align = (slide.layout === 'quote' || slide.layout === 'cta') ? 'center' : 'left';
+      const hlSize = slide.layout === 'cover' ? 74 : (slide.layout === 'quote' ? 62 : 58);
+      if (slide.layout === 'cover') cursorY += 26;
+      else if (slide.layout === 'quote' || slide.layout === 'cta') cursorY += 46;
+
+      const hlFont = `800 ${hlSize}px ${fonts.display}`;
+      const hlLines = layoutRichParagraphs(ctx, slide.headline || '', contentW, hlFont);
+      cursorY = drawRichLines(ctx, hlLines, pad, cursorY, Math.round(hlSize * 1.16), textCol, accentCol, hlFont, align, contentW);
+      cursorY += 32;
+
+      const bodyRaw = (slide.body || '').trim();
+      if (bodyRaw) {
+        if (slide.layout === 'steps') {
+          const items = bodyRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const stepFont = `600 29px ${fonts.body}`;
+          for (let i = 0; i < items.length; i++) {
+            if (cursorY > bodyAreaBottom - 60) break;
+            const itemText = items[i].replace(/^[-*•]\s*/, '').replace(/^\d+[.)]\s*/, '');
+            const ls = layoutRichParagraphs(ctx, itemText, contentW - 118, stepFont);
+            const ch = Math.max(78, ls.length * 38 + 34);
+            roundRectPath(ctx, pad, cursorY, contentW, ch, 20);
+            ctx.fillStyle = surfaceCol; ctx.fill();
+            roundRectPath(ctx, pad + 20, cursorY + (ch - 42) / 2, 42, 42, 12);
+            ctx.fillStyle = accentCol; ctx.fill();
+            ctx.fillStyle = isColorDark(accentCol) ? '#FFFFFF' : '#0F172A';
+            ctx.font = `800 20px ${fonts.mono}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(i + 1), pad + 41, cursorY + ch / 2 + 1); ctx.textAlign = 'left';
+            drawRichLines(ctx, ls, pad + 82, cursorY + (ch - ls.length * 38) / 2, 38, textCol, accentCol, stepFont, 'left', contentW - 118);
+            cursorY += ch + 18;
+          }
+        } else if (slide.layout === 'content') {
+          const linesRaw = bodyRaw.split(/\r?\n/);
+          const prose = [], bullets = [];
+          for (const ln of linesRaw) {
+            const tr = ln.trim(); if (!tr) continue;
+            if (/^[-*•]\s+/.test(tr)) bullets.push(tr.replace(/^[-*•]\s+/, '')); else prose.push(tr);
+          }
+          if (prose.length) {
+            const bf = `500 33px ${fonts.body}`;
+            cursorY = drawRichLines(ctx, layoutRichParagraphs(ctx, prose.join('\n'), contentW, bf), pad, cursorY, 46, mutedCol, accentCol, bf, 'left', contentW) + 22;
+          }
+          if (bullets.length) {
+            const bulF = `600 30px ${fonts.body}`;
+            let tot = 36;
+            const pb = bullets.map(bt => { const ls = layoutRichParagraphs(ctx, bt, contentW - 92, bulF); tot += ls.length * 41 + 18; return ls; });
+            roundRectPath(ctx, pad, cursorY, contentW, Math.min(tot + 8, bodyAreaBottom - cursorY), rad);
+            ctx.fillStyle = surfaceCol; ctx.fill();
+            let by = cursorY + 24;
+            for (const ls of pb) {
+              if (by > bodyAreaBottom - 40) break;
+              ctx.fillStyle = accentCol; ctx.beginPath(); ctx.arc(pad + 34, by + 18, 7, 0, Math.PI * 2); ctx.fill();
+              by = drawRichLines(ctx, ls, pad + 58, by, 41, textCol, accentCol, bulF, 'left', contentW - 92) + 16;
+            }
+          }
+        } else {
+          const bf = `500 33px ${fonts.body}`;
+          cursorY = drawRichLines(ctx, layoutRichParagraphs(ctx, bodyRaw, align === 'center' ? contentW - 40 : contentW, bf), align === 'center' ? pad + 20 : pad, cursorY, 46, mutedCol, accentCol, bf, align, align === 'center' ? contentW - 40 : contentW) + 24;
+        }
+      }
+
+      if (slide.callout && slide.callout.trim() && slide.layout === 'cta') {
+        ctx.font = `700 28px ${fonts.body}`;
+        const bw = Math.min(contentW, ctx.measureText(slide.callout).width + 76);
+        const bx = (W - bw) / 2, by = Math.min(cursorY + 12, bodyAreaBottom - 84);
+        roundRectPath(ctx, bx, by, bw, 74, 999);
+        ctx.fillStyle = inverted ? textCol : accentCol; ctx.fill();
+        ctx.fillStyle = inverted ? bgCol : (isColorDark(accentCol) ? '#FFFFFF' : '#0F172A');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(slide.callout, W / 2, by + 38); ctx.textAlign = 'left';
+      }
+
+      const footerY = H - pad + 4;
+      ctx.strokeStyle = hexToRgba(textCol, 0.12); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad, footerY - 36); ctx.lineTo(W - pad, footerY - 36); ctx.stroke();
+
+      let dotX = pad;
+      for (let i = 0; i < state.slides.length; i++) {
+        const dw = i === slideIndex ? 32 : 10;
+        roundRectPath(ctx, dotX, footerY - 8, dw, 10, 5);
+        ctx.fillStyle = i === slideIndex ? accentCol : hexToRgba(textCol, 0.22); ctx.fill();
+        dotX += dw + 8;
+      }
+
+      if (slide.showSwipe) {
+        const labelText = (slide.layout === 'cover' && slide.callout && slide.callout.trim()) ? `${slide.callout.trim()}  →` : `${b.swipeLabel}  →`;
+        ctx.font = `700 22px ${fonts.body}`;
+        const sw = ctx.measureText(labelText).width + 44;
+        const sx = W - pad - sw, sy = footerY - 26;
+        roundRectPath(ctx, sx, sy, sw, 50, 999);
+        ctx.fillStyle = inverted ? textCol : accentCol; ctx.fill();
+        ctx.fillStyle = inverted ? bgCol : (isColorDark(accentCol) ? '#FFFFFF' : '#0F172A');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, sx + sw / 2, sy + 26); ctx.textAlign = 'left';
+      }
+
+      // Subtle Live Demo Watermark Pill on Preview
+      if (!targetW) {
+        ctx.fillStyle = hexToRgba('#000000', 0.42);
+        roundRectPath(ctx, W - 305, 24, 280, 34, 999); ctx.fill();
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = `700 15px ${fonts.mono}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('LIVE DEMO PREVIEW', W - 165, 41); ctx.textAlign = 'left';
+      }
+
+      ctx.restore();
+    }
+
+    function renderPresets() {
+      const grid = document.getElementById('presetGrid'); grid.innerHTML = '';
+      PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'preset-card' + (state.presetId === p.id ? ' active' : '');
+        btn.onclick = () => {
+          state.presetId = p.id;
+          Object.assign(state.brand, { bg: p.bg, surface: p.surface, text: p.text, muted: p.muted, accent: p.accent, pattern: p.pattern, font: p.font });
+          renderAll();
+        };
+        btn.innerHTML = `<div class="preset-swatches"><span class="preset-dot" style="background:${p.bg}"></span><span class="preset-dot" style="background:${p.surface}"></span><span class="preset-dot" style="background:${p.accent}"></span><span class="preset-dot" style="background:${p.text}"></span></div><div class="preset-name">${p.name}</div>`;
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      renderSlideToCanvas(document.getElementById('mainCanvas'), state.activeIndex);
+      const list = document.getElementById('slideList'); list.innerHTML = '';
+      document.getElementById('slideCountLabel').textContent = `Slides (${state.slides.length})`;
+      state.slides.forEach((sl, idx) => {
+        const card = document.createElement('div');
+        card.className = 'slide-thumb-card' + (idx === state.activeIndex ? ' active' : '');
+        card.onclick = () => { state.activeIndex = idx; renderAll(); };
+        card.innerHTML = `<div class="thumb-meta"><span>#${String(idx + 1).padStart(2, '0')} &bull; ${sl.layout.toUpperCase()}</span></div>`;
+        const wrap = document.createElement('div'); wrap.className = 'thumb-canvas-wrap';
+        const tc = document.createElement('canvas'); renderSlideToCanvas(tc, idx, 250);
+        wrap.appendChild(tc); card.appendChild(wrap); list.appendChild(card);
+      });
+
+      const sl = state.slides[state.activeIndex];
+      document.querySelectorAll('.seg-btn[data-ratio]').forEach(b => b.classList.toggle('active', b.dataset.ratio === state.ratio));
+      document.getElementById('slideLayout').value = sl.layout;
+      document.getElementById('slideKicker').value = sl.kicker || '';
+      document.getElementById('slideInvert').value = sl.invert ? '1' : '0';
+      document.getElementById('slideHeadline').value = sl.headline || '';
+      document.getElementById('slideBody').value = sl.body || '';
+      document.getElementById('slideCallout').value = sl.callout || '';
+      document.getElementById('slideShowSwipe').checked = !!sl.showSwipe;
+      document.getElementById('colBg').value = state.brand.bg;
+      document.getElementById('hexBg').textContent = state.brand.bg.toUpperCase();
+      document.getElementById('colAccent').value = state.brand.accent;
+      document.getElementById('hexAccent').textContent = state.brand.accent.toUpperCase();
+      document.getElementById('brandPattern').value = state.brand.pattern;
+      document.getElementById('brandFont').value = state.brand.font;
+      document.getElementById('brandName').value = state.brand.authorName;
+      document.getElementById('brandHandle').value = state.brand.authorHandle;
+      document.getElementById('brandVerified').checked = !!state.brand.verified;
+
+      const dims = getCanvasDimensions();
+      document.getElementById('stageStatus').innerHTML = `Slide <strong>${state.activeIndex + 1} / ${state.slides.length}</strong> &bull; ${dims.w} &times; ${dims.h} px`;
+      renderPresets();
+    }
+
+    function setRatio(r) { state.ratio = r; renderAll(); }
+    function switchTab(t) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${t}`));
+    }
+    function updateActiveSlide(k, v) { state.slides[state.activeIndex][k] = v; renderAll(); }
+    function updateBrand(k, v) { state.brand[k] = v; renderAll(); }
+    function updateBrandColor(k, v) { state.presetId = 'custom'; state.brand[k] = v; renderAll(); }
+    function prevSlide() { if (state.activeIndex > 0) { state.activeIndex--; renderAll(); } }
+    function nextSlide() { if (state.activeIndex < state.slides.length - 1) { state.activeIndex++; renderAll(); } }
+    function loadStarterDeck(k) {
+      if (!k || !STARTER_DECKS[k]) return;
+      state.slides = JSON.parse(JSON.stringify(STARTER_DECKS[k]));
+      state.activeIndex = 0; document.getElementById('starterSelect').value = ''; renderAll();
+    }
+    function openUnlockModal(feature) {
+      document.getElementById('modalTitle').textContent = `Unlock ${feature} — $9 One-Time`;
+      document.getElementById('unlockModal').classList.add('open');
+    }
+    function closeUnlockModal() { document.getElementById('unlockModal').classList.remove('open'); }
+
+    renderAll();
+  </script>
+</body>
+</html>
